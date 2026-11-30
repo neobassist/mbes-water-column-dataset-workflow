@@ -54,10 +54,10 @@ def collect_inputs(data_root):
             continue
         match = re.match(r"^(\d{4})(?:$|[_-])", folder.name)
         if not match:
-            raise ValueError(f"Expected a four-digit survey-line ID: {folder.name}")
+            raise ValueError(f"Expected a four-digit water-column file ID: {folder.name}")
         line_id = match.group(1)
         if line_id in seen:
-            raise ValueError(f"Duplicate output survey-line ID: {line_id}")
+            raise ValueError(f"Duplicate output water-column file ID: {line_id}")
         seen.add(line_id)
         image_stems = {p.stem for p in images}
         boxes = {}
@@ -72,7 +72,7 @@ def collect_inputs(data_root):
                         and p.name not in {g.name for g in image_root.iterdir() if g.is_dir()}
                         and any(p.glob("*.txt"))]
         if orphan_lines:
-            raise ValueError(f"Label survey lines without image directories: {orphan_lines}")
+            raise ValueError(f"Label file IDs without image directories: {orphan_lines}")
     if not groups or not any(images for _, images, _ in groups):
         raise ValueError(f"No JPG frames found under {image_root}")
     return groups
@@ -95,7 +95,7 @@ def prepare_dataset(data_root=None, output_root=None):
     groups = collect_inputs(data_root)  # No output is created if validation fails.
     output_root.mkdir(parents=True, exist_ok=False)
     rows = []
-    for line_id, images, boxes in tqdm(groups, desc="Processing survey lines"):
+    for line_id, images, boxes in tqdm(groups, desc="Processing water-column file IDs"):
         image_dir = output_root / "images" / line_id
         label_dir = output_root / "labels" / line_id
         image_dir.mkdir(parents=True)
@@ -111,7 +111,7 @@ def prepare_dataset(data_root=None, output_root=None):
     df = pd.DataFrame(rows).sort_values("line_id")
     df.to_csv(output_root / "metadata.csv", index=False)
     print(f"Output directory: {output_root}")
-    print(f"Total survey lines: {len(df)}")
+    print(f"Total water-column file IDs: {len(df)}")
     for column in ("total_frames", "annotated_frames", "total_bboxes"):
         print(f"{column}: {df[column].sum()}")
     return df, output_root
