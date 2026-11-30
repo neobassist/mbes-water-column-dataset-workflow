@@ -20,7 +20,7 @@ metadata. A bundled three-frame example runs without input-path edits.
 ## Dataset
 
 The full dataset contains **67,681 frames**, **26,358 annotated frames** and
-**188,684 bounding boxes**, with one intended class: `vegetation_like_target`.
+**188,680 bounding boxes**, with one intended class: `vegetation_like_target`.
 Full images and annotations are distributed through
 [Figshare](https://doi.org/10.6084/m9.figshare.32196405), separately from this code.
 The full dataset comprises **24 water-column file IDs representing 23 physical survey lines**.
