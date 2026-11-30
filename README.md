@@ -5,7 +5,7 @@
 This repository provides a Python script and Jupyter Notebook for preparing the
 dataset described in “A multibeam water-column dataset with frame-based annotations
 for vegetation-like acoustic target detection”. The workflow validates existing JPG
-frames and YOLO annotations, organizes copies by survey-line ID and generates summary
+frames and YOLO annotations, organizes copies by water-column file ID and generates summary
 metadata. A bundled three-frame example runs without input-path edits.
 
 ## Repository contents
@@ -23,6 +23,10 @@ The full dataset contains **67,681 frames**, **26,358 annotated frames** and
 **188,684 bounding boxes**, with one intended class: `vegetation_like_target`.
 Full images and annotations are distributed through
 [Figshare](https://doi.org/10.6084/m9.figshare.32196405), separately from this code.
+The full dataset comprises **24 water-column file IDs representing 23 physical survey lines**.
+File IDs `0033` and `0034` are consecutive recording segments from the same physical
+survey line. The existing `line_id` field in `metadata.csv` and directory names identify
+water-column files, not necessarily distinct physical survey lines.
 The bundled example demonstrates execution only.
 
 ## Annotation format
@@ -146,7 +150,7 @@ under `example_output/`. Generated outputs are ignored by Git.
 
 Before output creation, the workflow checks YOLO row syntax, normalized coordinate
 ranges, allowed class ID 0, matching annotation/image basenames and duplicate
-survey-line IDs. Missing inputs and overlapping or existing output directories
+water-column file IDs. Missing inputs and overlapping or existing output directories
 raise clear errors. Unexpected class IDs are rejected without automatic correction.
 These checks validate file structure and annotation format, not biological identity.
 
@@ -157,6 +161,8 @@ sonar ping, random image-level splitting may cause information leakage between
 training and evaluation subsets. Survey-line-disjoint, temporally blocked, or
 spatially separated splits are therefore recommended where appropriate. Check for
 remaining overlap; different line IDs alone do not guarantee spatial independence.
+For survey-line-disjoint partitioning, keep file IDs `0033` and `0034` in the same
+partition because they belong to the same physical survey line.
 No predefined split is generated.
 
 ## Important interpretation note
