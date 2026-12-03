@@ -1,4 +1,4 @@
-"""Recompute reported primary-cohort metrics from the coordinate-free candidate."""
+"""Recompute reported primary-cohort metrics from the candidate station scores."""
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -12,6 +12,35 @@ SEED = 20261116
 CATEGORY = "camera_category"
 FIRST = "nearest_annotation_distance_m"
 SECOND = "second_distinct_ping_annotation_distance_m"
+STATION = "station_id"
+ORDER = "bootstrap_order"
+
+
+def load_station_scores(path, *, allow_legacy=False):
+    stations = pd.read_csv(path, dtype={STATION: str}, float_precision="round_trip")
+    if allow_legacy and {STATION, ORDER}.isdisjoint(stations.columns):
+        # The older anonymous input supported only the standalone Table 4 replay.
+        stations[STATION] = np.arange(len(stations))
+    else:
+        if not {STATION, ORDER}.issubset(stations.columns):
+            raise ValueError("Keyed scores require station_id and bootstrap_order.")
+        if stations[STATION].isna().any() or stations[STATION].str.strip().eq("").any() or not stations[STATION].is_unique:
+            raise ValueError("Expected one nonblank, unique station_id per score row.")
+        if stations[ORDER].isna().any() or sorted(stations[ORDER]) != list(range(1, len(stations) + 1)):
+            raise ValueError("bootstrap_order must index every score row exactly once, starting at 1.")
+        stations = stations.sort_values(ORDER).reset_index(drop=True)
+    if stations[CATEGORY].value_counts().to_dict() != {"none": 28, "uncertain": 12, "present": 9}:
+        raise ValueError("Expected the archived 49-station primary cohort (9/12/28).")
+    if not (np.isfinite(stations[[FIRST, SECOND]]).all().all()
+            and stations[SECOND].ge(stations[FIRST]).all() and stations[FIRST].ge(0).all()):
+        raise ValueError("Nearest and second distinct-ping distances must be finite and ordered.")
+    return stations
+
+
+def radius_occurrences(stations):
+    return pd.concat([stations.assign(radius_m=r, annotation_presence=stations[FIRST].le(r),
+                                     at_least_2_ping_support=stations[SECOND].le(r))
+                     for r in RADII], ignore_index=True)
 
 
 def scores(near, radius, cube=None):
@@ -74,7 +103,10 @@ def wilson(k, n):
 
 
 def compare(actual, expected, index):
-    columns = [c for c in actual if c in expected and c not in index]
+    missing = set(actual.columns) - set(expected.columns)
+    if missing:
+        raise ValueError(f"Reference table is missing columns: {sorted(missing)}")
+    columns = [c for c in actual if c not in index]
     a, b = [d.set_index(index).sort_index()[columns] for d in (actual, expected)]
     pd.testing.assert_frame_equal(a, b, check_dtype=False, rtol=0, atol=1e-8)
 
@@ -85,28 +117,22 @@ def main():
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    # Retain file order to recover the exact finite bootstrap sample used in the audit.
-    stations = pd.read_csv(args.scores)
-    assert stations[CATEGORY].value_counts().to_dict() == {"none": 28, "uncertain": 12, "present": 9}
-    assert np.isfinite(stations[[FIRST, SECOND]]).all().all()
-    assert (stations[SECOND] >= stations[FIRST]).all() and stations[FIRST].ge(0).all()
-    stations["station_id"] = np.arange(len(stations))
+    stations = load_station_scores(args.scores, allow_legacy=True)
     stations["annotation_tier"] = "all"
     stations["comparable_300khz"] = True
-    radius = pd.concat([stations.assign(radius_m=r, annotation_presence=stations[FIRST].le(r),
-                                        at_least_2_ping_support=stations[SECOND].le(r))
-                        for r in RADII], ignore_index=True)
+    radius = radius_occurrences(stations)
     outputs = scores(stations, radius)
     names = ["roc_auc.csv", "Table_4_Radius_Metrics.csv", "nearest_distance_summary.csv"]
     keys = [["cohort", "annotation_tier", "interpretation"],
             ["cohort", "annotation_tier", "interpretation", "presence_criterion", "radius_m"],
             ["cohort", "annotation_tier", "camera_category"]]
-    args.out.mkdir(parents=True, exist_ok=True)
-    for data, name, key in zip(outputs, names, keys):
-        if args.verify_against:
+    if args.verify_against:
+        for data, name, key in zip(outputs, names, keys):
             ref = pd.read_csv(args.verify_against / name).query(
                 "cohort == 'primary_swath' and annotation_tier == 'all'")
             compare(data, ref, key)
+    args.out.mkdir(parents=True, exist_ok=True)
+    for data, name in zip(outputs, names):
         data.to_csv(args.out / name, index=False)
     print("Recomputed the 20 primary radius rows, three distance summaries, and both AUCs.")
 

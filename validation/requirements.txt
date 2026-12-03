@@ -2,3 +2,6 @@ numpy==2.3.0
 pandas==2.3.0
 scipy==1.18.1
 Pillow==12.3.0
+
+# Numerical and image-validation versions used for the candidate replay.
+# Install with the root requirements.txt for preparation and Table 1.

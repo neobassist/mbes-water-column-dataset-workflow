@@ -13,27 +13,32 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 CLASS_NAME = "vegetation_like_target"
 
 
-def validate_label(path):
-    """Reject unexpected class IDs; never harmonize or rewrite annotations."""
+def validate_label_rows(lines, source):
+    """Validate existing YOLO row values and return the nonblank row count."""
     count = 0
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for number, line in enumerate(lines, 1):
         if not line.strip():
             continue
         fields = line.split()
         if len(fields) != 5:
-            raise ValueError(f"{path}:{number}: expected five YOLO fields")
+            raise ValueError(f"{source}:{number}: expected five YOLO fields")
         if fields[0] != "0":
-            raise ValueError(f"{path}:{number}: unexpected class ID {fields[0]!r}; "
+            raise ValueError(f"{source}:{number}: unexpected class ID {fields[0]!r}; "
                              "allowed class ID is 0 (vegetation_like_target). "
                              "Use the corrected dataset; no automatic remapping is performed.")
         try:
             x, y, w, h = map(float, fields[1:])
         except ValueError as exc:
-            raise ValueError(f"{path}:{number}: non-numeric coordinates") from exc
+            raise ValueError(f"{source}:{number}: non-numeric coordinates") from exc
         if not all(math.isfinite(v) and 0 <= v <= 1 for v in (x, y, w, h)) or w <= 0 or h <= 0:
-            raise ValueError(f"{path}:{number}: invalid normalized YOLO coordinates")
+            raise ValueError(f"{source}:{number}: invalid normalized YOLO coordinates")
         count += 1
     return count
+
+
+def validate_label(path):
+    """Reject unexpected class IDs; never harmonize or rewrite annotations."""
+    return validate_label_rows(path.read_text(encoding="utf-8").splitlines(), path)
 
 
 def collect_inputs(data_root):

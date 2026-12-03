@@ -1,5 +1,8 @@
 # Multibeam Water-Column Vegetation Detection Dataset Workflow
 
+This branch is a local release candidate. The Figshare data and its public
+version are subject to disclosure approval and verification of the deposit.
+
 ## Overview
 
 This repository provides a Python script and Jupyter Notebook for preparing the
@@ -13,7 +16,9 @@ metadata. A bundled three-frame example runs without input-path edits.
 - [prepare_dataset.ipynb](prepare_dataset.ipynb): sequential notebook using the same functions.
 - [wcd_detection_dataset.yml](wcd_detection_dataset.yml): Conda environment using the shared requirements.
 - [requirements.txt](requirements.txt): direct Python dependencies for preparation and notebook use.
-- [validation/](validation/README.md): replay the annotation agreement and primary field comparison, and convert rendered frames to grayscale.
+- [validation/](validation/README.md): verify Table 1, replay Tables 2–4,
+  primary ROC-AUC and substrate sensitivity, and convert rendered frames to
+  grayscale.
 - [dataset/](dataset/): full-dataset reference metadata and class definition; no full image/label collection.
 - [examples/](examples/README.md): three real image/annotation pairs in `input_data/<line_id>/` folders.
 
@@ -21,8 +26,9 @@ metadata. A bundled three-frame example runs without input-path edits.
 
 The full dataset contains **67,681 frames**, **26,358 annotated frames** and
 **188,680 bounding boxes**, with one intended class: `vegetation_like_target`.
-Full images and annotations are distributed through
-[Figshare](https://doi.org/10.6084/m9.figshare.32196405), separately from this code.
+The full images and annotations are prepared as a separate Figshare dataset.
+Use the local distribution files for candidate verification and the approved
+version once available.
 The full dataset comprises **24 water-column file IDs representing 23 physical survey lines**.
 File IDs `0033` and `0034` are consecutive recording segments from the same physical
 survey line. The existing `line_id` field in `metadata.csv` and directory names identify
@@ -100,7 +106,10 @@ python -m nbconvert --to notebook --execute prepare_dataset.ipynb --ExecutePrepr
 
 ## Run with the full dataset
 
-Download the three image archives and `labels.zip` from Figshare. The archives already contain the `images/` and `labels/` prefixes. Extract all four ZIPs into `full_dataset/` with a ZIP64-capable extractor, then copy `classes.txt` and `metadata.csv` into that same directory:
+Obtain the three image archives and `labels.zip` from the matching distribution.
+The archives contain `images/` and `labels/` prefixes. Extract all four ZIPs
+into `full_dataset/` with a ZIP64-capable extractor, then copy `classes.txt`
+and `metadata.csv` into that directory.
 
 ```text
 full_dataset/
@@ -154,12 +163,14 @@ These checks validate file structure and annotation format, not biological ident
 
 ## Validation outputs
 
-The Figshare technical-validation archive supplies the inputs for the 240-frame
-annotation agreement and the primary 49-station field comparison. See the
-[validation instructions](validation/README.md) to recompute the metrics and
-compare the results with the supplied tables. The expanded frame and annotation
-metadata are supplied as data products. Raw acquisition, historical input
-generation, and positional calibration are outside the runnable examples here.
+The candidate technical-validation archive supplies the 240-frame annotation
+agreement, Supplementary Table 1, the 49-station score input and the frozen
+substrate tables. See the [validation instructions](validation/README.md) for
+relative-path commands and scope. Station joins use `station_id` and the
+archived bootstrap uses the explicit order supplied with the score input.
+Expanded frame and annotation metadata are derived data products. Raw
+acquisition, historical input generation, and positional calibration require
+the original inputs and documented survey software.
 
 ## Dataset splitting guidance
 
@@ -187,8 +198,9 @@ with the Figshare dataset.
 
 ## Citation
 
-Please cite the associated Scientific Data article when available and the dataset:
-[A multibeam water-column image dataset with bounding-box annotations of vegetation-like acoustic features](https://doi.org/10.6084/m9.figshare.32196405).
+Please cite the associated Scientific Data article and the verified dataset
+version when available. The intended Figshare identifier is
+[`10.6084/m9.figshare.32196405`](https://doi.org/10.6084/m9.figshare.32196405).
 
 ## Contact
 
