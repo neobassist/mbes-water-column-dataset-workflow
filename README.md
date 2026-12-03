@@ -1,4 +1,4 @@
-# Multibeam Water-Column Vegetation Detection Dataset Workflow
+# Multibeam Water-Column Image Dataset: Preparation and Validation Workflows
 
 This branch is a local release candidate. The Figshare data and its public
 version are subject to disclosure approval and verification of the deposit.
@@ -17,8 +17,9 @@ metadata. A bundled three-frame example runs without input-path edits.
 - [wcd_detection_dataset.yml](wcd_detection_dataset.yml): Conda environment using the shared requirements.
 - [requirements.txt](requirements.txt): direct Python dependencies for preparation and notebook use.
 - [validation/](validation/README.md): verify Table 1, replay Tables 2–4,
-  primary ROC-AUC and substrate sensitivity, and convert rendered frames to
-  grayscale.
+  primary ROC-AUC, precise-only and CUBE sensitivity, and substrate sensitivity,
+  and convert rendered frames to grayscale.
+- [figures/](figures/README.md): redraw Figs. 5, 6, 8 and R3-1 from the staged inputs.
 - [dataset/](dataset/): full-dataset reference metadata and class definition; no full image/label collection.
 - [examples/](examples/README.md): three real image/annotation pairs in `input_data/<line_id>/` folders.
 
@@ -34,6 +35,14 @@ File IDs `0033` and `0034` are consecutive recording segments from the same phys
 survey line. The existing `line_id` field in `metadata.csv` and directory names identify
 water-column files, not necessarily distinct physical survey lines.
 The bundled example demonstrates execution only.
+
+The extended tables contain estimated centres for **187,080** annotations and
+retain **1,600** without a valid centre. The field inventory lists **78**
+observations, including **76** vessel-deployed camera stations. Of these,
+**74** have linked position and observation records and **49** are eligible
+for the station comparison. The eligible records comprise 9 present,
+12 uncertain and 28 none-coded stations, with 37 in the strict comparison
+and 49 in the inclusive comparison.
 
 ## Annotation format
 
@@ -164,13 +173,19 @@ These checks validate file structure and annotation format, not biological ident
 ## Validation outputs
 
 The candidate technical-validation archive supplies the 240-frame annotation
-agreement, Supplementary Table 1, the 49-station score input and the frozen
-substrate tables. See the [validation instructions](validation/README.md) for
-relative-path commands and scope. Station joins use `station_id` and the
-archived bootstrap uses the explicit order supplied with the score input.
-Expanded frame and annotation metadata are derived data products. Raw
-acquisition, historical input generation, and positional calibration require
-the original inputs and documented survey software.
+agreement, Supplementary Table 1, the two 49-station score inputs and the
+frozen substrate tables. The primary all-tier AUC is 0.933 for strict and
+0.852 for inclusive. Both archived tiers and the footprint and CUBE eligibility
+definitions can be replayed using the staged inputs. See the
+[validation instructions](validation/README.md) for relative-path commands,
+output checks and scope. Station joins use `station_id`, and the bootstrap
+uses each tier's archived `bootstrap_order`.
+
+The [figure workflows](figures/README.md) reuse the original source layouts.
+Fig. 6 uses the fixed archived case selection. Expanded frame and annotation
+metadata are derived products. Raw acquisition, rebuilding the coverage masks
+and historical positional calibration require the original source inputs and
+documented survey software.
 
 ## Dataset splitting guidance
 
@@ -193,8 +208,9 @@ it does not process raw sonar, deduplicate frames or train a model.
 
 ## License
 
-Code: [MIT](LICENSE). Dataset and bundled example data: **CC BY 4.0**, as specified
-with the Figshare dataset.
+Code is licensed under [MIT](LICENSE). The dataset and bundled examples are
+designated **CC BY 4.0**, subject to confirmation of the release rights and
+approved public scope.
 
 ## Citation
 

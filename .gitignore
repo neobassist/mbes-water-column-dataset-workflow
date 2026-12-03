@@ -8,3 +8,5 @@ figshare_files/
 validation_data/
 results/
 grayscale_dataset/
+figure_outputs/
+figure_data/

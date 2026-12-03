@@ -67,7 +67,26 @@ The command checks two ROC-AUCs, three distance summaries and 20 radius
 metrics for the primary, all-annotation-tier cohort. `station_id` keys the
 records and `bootstrap_order` restores the archived finite sampling order.
 Older three-column anonymous inputs remain readable for this standalone
-comparison. The other AUC rows in the archive are preserved reference results.
+comparison.
+
+## Precise-only and CUBE sensitivity
+
+```sh
+python validation/score_station_data.py --sensitivity \
+  --scores validation_data/field_corroboration/station_proximity_scores.csv \
+  --verify-against validation_data/field_corroboration \
+  --out results/sensitivity
+```
+
+Siblings `station_precise_scores.csv` and `Supplementary_Table_1.csv`
+provide the precise-tier distances and the linked-camera eligibility
+fields. The script checks the original observation categories and matches
+the 49 eligible station IDs by key for both tiers. The footprint and CUBE
+masks agree across the 74 coordinate- and code-linked stations. The 25
+excluded records need no distances for this replay. The command checks
+eight ROC-AUC, 80 radius and six distance-summary rows. For each tier,
+`bootstrap_order` preserves the finite draw sequence even if the CSV rows
+are reordered.
 
 ## Substrate sensitivity
 
@@ -100,12 +119,9 @@ works as a small input. Conversion reuses rendered RGB intensities.
 
 ## Steps that need additional material
 
-- Replaying precise-only or secondary CUBE results requires archived nearest
-  and second-distinct-recording-ping distances by station and tier, the
-  footprint/CUBE membership flags, camera codes and the original bootstrap
-  order. The packaged score input contains the primary eligible set and the
-  all-annotation tier. Reconstructing CUBE membership or the sounding footprint
-  requires geospatial source files and project export settings.
+- Reconstructing CUBE membership or the sounding footprint from scratch
+  requires geospatial source files and project export settings. The staged
+  eligibility flags and distances are sufficient for the archived score replay.
 - The frame and annotation metadata are distributed as derived products.
   Rebuilding frame/ping matches and geographic centres requires historical
   OCR/QC inputs, Qimera navigation and vessel heading, and the archived
@@ -114,7 +130,6 @@ works as a small input. Conversion reuses rendered RGB intensities.
   recorded video acquisition or extraction require the original sources and
   the software documented in the article, including FMMidwater and Qimera
   where applicable. No model training is required.
-- The Fig. 5 and Fig. 6 source tables support independent redraws. Figure
-  rendering scripts and original third-party map, optical and calibration
-  sources are outside this workflow. The substrate script reproduces the
-  archived tables.
+- See the [figure workflows](../figures/README.md) for Figs. 5, 6, 8 and R3-1.
+  Third-party map, original optical and calibration sources remain outside
+  these workflows.

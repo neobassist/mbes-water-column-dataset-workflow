@@ -1,4 +1,4 @@
-"""Recompute reported primary-cohort metrics from the candidate station scores."""
+"""Recompute archived field metrics from the candidate station scores."""
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -16,7 +16,7 @@ STATION = "station_id"
 ORDER = "bootstrap_order"
 
 
-def load_station_scores(path, *, allow_legacy=False):
+def read_ordered_scores(path, *, allow_legacy=False):
     stations = pd.read_csv(path, dtype={STATION: str}, float_precision="round_trip")
     if allow_legacy and {STATION, ORDER}.isdisjoint(stations.columns):
         # The older anonymous input supported only the standalone Table 4 replay.
@@ -29,12 +29,46 @@ def load_station_scores(path, *, allow_legacy=False):
         if stations[ORDER].isna().any() or sorted(stations[ORDER]) != list(range(1, len(stations) + 1)):
             raise ValueError("bootstrap_order must index every score row exactly once, starting at 1.")
         stations = stations.sort_values(ORDER).reset_index(drop=True)
-    if stations[CATEGORY].value_counts().to_dict() != {"none": 28, "uncertain": 12, "present": 9}:
-        raise ValueError("Expected the archived 49-station primary cohort (9/12/28).")
     if not (np.isfinite(stations[[FIRST, SECOND]]).all().all()
             and stations[SECOND].ge(stations[FIRST]).all() and stations[FIRST].ge(0).all()):
         raise ValueError("Nearest and second distinct-ping distances must be finite and ordered.")
     return stations
+
+
+def load_station_scores(path, *, allow_legacy=False):
+    stations = read_ordered_scores(path, allow_legacy=allow_legacy)
+    if stations[CATEGORY].value_counts().to_dict() != {"none": 28, "uncertain": 12, "present": 9}:
+        raise ValueError("Expected the archived 49-station primary cohort (9/12/28).")
+    return stations
+
+
+def load_sensitivity_scores(all_path):
+    """Join both frozen tiers to the authoritative released eligibility ledger."""
+    all_tier = load_station_scores(all_path)
+    precise = read_ordered_scores(all_path.with_name("station_precise_scores.csv"))
+    ledger = pd.read_csv(all_path.with_name("Supplementary_Table_1.csv"), dtype=str, keep_default_na=False)
+    camera = ledger.loc[
+        ledger["method"].eq("Vessel-deployed camera") & ledger["footprint"].isin(("inside", "outside"))
+    ].set_index(STATION, verify_integrity=True)
+    if len(camera) != 74 or not camera["cube_mask"].isin(("valid", "invalid")).all():
+        raise ValueError("Expected the 74 linked camera stations with archived swath and CUBE eligibility.")
+    footprint = camera["footprint"].eq("inside")
+    cube = camera["cube_mask"].eq("valid")
+    if set(all_tier[STATION]) != set(precise[STATION]) or set(all_tier[STATION]) != set(camera.index[footprint | cube]):
+        raise ValueError("The two score tiers must cover the frozen union of eligible station IDs.")
+    if not footprint.equals(cube) or not camera["inclusive_included"].eq("True").equals(footprint):
+        raise ValueError("The archived swath, CUBE and inclusive memberships disagree.")
+    categories = camera["vegetation_category"].replace({"none coded": "none"})
+    if not all_tier[CATEGORY].eq(all_tier[STATION].map(categories)).all():
+        raise ValueError("Score categories disagree with the station inventory.")
+    strict = footprint & categories.ne("uncertain")
+    if not camera["strict_included"].eq("True").equals(strict) or strict.sum() != 37:
+        raise ValueError("The archived strict membership differs from the frozen 37 stations.")
+    precise[CATEGORY] = precise[STATION].map(categories)
+    both = pd.concat([all_tier.assign(annotation_tier="all"), precise.assign(annotation_tier="precise")],
+                     ignore_index=True)
+    both["comparable_300khz"] = both[STATION].map(footprint)
+    return both, cube
 
 
 def radius_occurrences(stations):
@@ -114,27 +148,36 @@ def compare(actual, expected, index):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--scores", type=Path, required=True)
+    parser.add_argument("--sensitivity", action="store_true",
+                        help="Replay both tiers and both eligibility masks using the adjoining candidate CSVs.")
     parser.add_argument("--verify-against", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    stations = load_station_scores(args.scores, allow_legacy=True)
-    stations["annotation_tier"] = "all"
-    stations["comparable_300khz"] = True
+    if args.sensitivity:
+        stations, cube = load_sensitivity_scores(args.scores)
+    else:
+        stations = load_station_scores(args.scores, allow_legacy=True)
+        stations["annotation_tier"] = "all"
+        stations["comparable_300khz"] = True
+        cube = None
     radius = radius_occurrences(stations)
-    outputs = scores(stations, radius)
-    names = ["roc_auc.csv", "Table_4_Radius_Metrics.csv", "nearest_distance_summary.csv"]
+    outputs = scores(stations, radius, cube)
+    metrics = "radius_metrics_all_analyses.csv" if args.sensitivity else "Table_4_Radius_Metrics.csv"
+    names = ["roc_auc.csv", metrics, "nearest_distance_summary.csv"]
     keys = [["cohort", "annotation_tier", "interpretation"],
             ["cohort", "annotation_tier", "interpretation", "presence_criterion", "radius_m"],
             ["cohort", "annotation_tier", "camera_category"]]
     if args.verify_against:
         for data, name, key in zip(outputs, names, keys):
-            ref = pd.read_csv(args.verify_against / name).query(
-                "cohort == 'primary_swath' and annotation_tier == 'all'")
+            ref = pd.read_csv(args.verify_against / name, float_precision="round_trip")
+            if not args.sensitivity:
+                ref = ref.query("cohort == 'primary_swath' and annotation_tier == 'all'")
             compare(data, ref, key)
     args.out.mkdir(parents=True, exist_ok=True)
     for data, name in zip(outputs, names):
         data.to_csv(args.out / name, index=False)
-    print("Recomputed the 20 primary radius rows, three distance summaries, and both AUCs.")
+    print(f"Recomputed {len(outputs[0])} ROC-AUC rows, {len(outputs[1])} radius rows and "
+          f"{len(outputs[2])} distance summaries.")
 
 
 if __name__ == "__main__":
