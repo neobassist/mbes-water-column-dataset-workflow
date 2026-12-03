@@ -3,8 +3,7 @@
 ## Overview
 
 This repository provides a Python script and Jupyter Notebook for preparing the
-dataset described in “A multibeam water-column dataset with frame-based annotations
-for vegetation-like acoustic target detection”. The workflow validates existing JPG
+dataset described in “A multibeam water-column image dataset with bounding-box annotations of vegetation-like acoustic features”. The workflow validates existing JPG
 frames and YOLO annotations, organizes copies by water-column file ID and generates summary
 metadata. A bundled three-frame example runs without input-path edits.
 
@@ -14,6 +13,7 @@ metadata. A bundled three-frame example runs without input-path edits.
 - [prepare_dataset.ipynb](prepare_dataset.ipynb): sequential notebook using the same functions.
 - [wcd_detection_dataset.yml](wcd_detection_dataset.yml): Conda environment using the shared requirements.
 - [requirements.txt](requirements.txt): direct Python dependencies for preparation and notebook use.
+- [validation/](validation/README.md): replay the annotation agreement and primary field comparison, and convert rendered frames to grayscale.
 - [dataset/](dataset/): full-dataset reference metadata and class definition; no full image/label collection.
 - [examples/](examples/README.md): three real image/annotation pairs in `input_data/<line_id>/` folders.
 
@@ -100,9 +100,7 @@ python -m nbconvert --to notebook --execute prepare_dataset.ipynb --ExecutePrepr
 
 ## Run with the full dataset
 
-Download and extract the Figshare dataset. Image archives containing line folders
-directly (for example `0022/`) should be extracted into `full_dataset/images/`;
-extract the archive containing the top-level `labels/` folder into `full_dataset/`:
+Download the three image archives and `labels.zip` from Figshare. The archives already contain the `images/` and `labels/` prefixes. Extract all four ZIPs into `full_dataset/` with a ZIP64-capable extractor, then copy `classes.txt` and `metadata.csv` into that same directory:
 
 ```text
 full_dataset/
@@ -154,6 +152,15 @@ water-column file IDs. Missing inputs and overlapping or existing output directo
 raise clear errors. Unexpected class IDs are rejected without automatic correction.
 These checks validate file structure and annotation format, not biological identity.
 
+## Validation outputs
+
+The Figshare technical-validation archive supplies the inputs for the 240-frame
+annotation agreement and the primary 49-station field comparison. See the
+[validation instructions](validation/README.md) to recompute the metrics and
+compare the results with the supplied tables. The expanded frame and annotation
+metadata are supplied as data products. Raw acquisition, historical input
+generation, and positional calibration are outside the runnable examples here.
+
 ## Dataset splitting guidance
 
 Because temporally adjacent frames can be highly similar or correspond to the same
@@ -181,7 +188,7 @@ with the Figshare dataset.
 ## Citation
 
 Please cite the associated Scientific Data article when available and the dataset:
-[A multibeam water-column dataset with frame-based annotations for vegetation-like acoustic target detection](https://doi.org/10.6084/m9.figshare.32196405).
+[A multibeam water-column image dataset with bounding-box annotations of vegetation-like acoustic features](https://doi.org/10.6084/m9.figshare.32196405).
 
 ## Contact
 
