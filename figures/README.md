@@ -13,7 +13,7 @@ rasterization and color-profile metadata can vary by installation. The optional
 `--icc` argument accepts an sRGB profile for Fig. 6. The figure uses a generated
 sRGB profile when the argument is omitted.
 
-Use the matching candidate Figshare files. Here `figshare_files/` contains
+Use the matching Figshare dataset files. Here `figshare_files/` contains
 the ZIPs, and `figure_data/` and `validation_data/` are the separate
 extraction roots for `figure_source_data.zip` and
 `technical_validation_data.zip`. Use a fresh output directory for each figure.
@@ -47,6 +47,5 @@ python figures/generate_fig_r3_1.py \
 
 The renderers follow the original source layouts. Production Illustrator
 exports and the manuscript's embedded figure files remain separate from these
-regenerated outputs. Fig. 6 uses the published-candidate stored JPEG grid and
-displays the archived crops. Its execution needs neither the private annotation
-experiment directory nor the sample selector.
+regenerated outputs. Fig. 6 uses the stored JPEG pixel grid and displays the archived crops for
+the fixed cases. The figure source tables specify the case selection.

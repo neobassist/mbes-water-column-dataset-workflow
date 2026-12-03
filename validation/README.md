@@ -1,9 +1,9 @@
 # Validation workflows
 
-This local revision candidate reproduces reported results from the supplied
-images, labels and derived tables. Obtain the matching approved Figshare
-version when available. Precise position, identified station and optical
-material in the local data candidate have a separate disclosure review.
+Reproduce the reported results from the supplied images, labels and derived
+tables for “A multibeam water-column image dataset with bounding-box
+annotations of vegetation-like acoustic features”. Use the data files from
+the Figshare version corresponding to the code revision.
 
 Use Python 3.12 and install both requirement files from the repository root.
 
@@ -120,7 +120,7 @@ works as a small input. Conversion reuses rendered RGB intensities.
 ## Steps that need additional material
 
 - Reconstructing CUBE membership or the sounding footprint from scratch
-  requires geospatial source files and project export settings. The staged
+  requires geospatial source files and project export settings. The supplied
   eligibility flags and distances are sufficient for the archived score replay.
 - The frame and annotation metadata are distributed as derived products.
   Rebuilding frame/ping matches and geographic centres requires historical

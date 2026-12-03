@@ -9,8 +9,9 @@ The images are the repository's original three examples; their corresponding
 annotations were taken from the associated dataset. Image and annotation contents
 are preserved without changing file bytes, bounding-box coordinates or class labels.
 
-The example demonstrates the preparation workflow. The full Scientific Data
-dataset is prepared as a separate Figshare deposit. The example data are
+The example demonstrates the preparation workflow. The full dataset, “A multibeam water-column image dataset with bounding-box
+annotations of vegetation-like acoustic features”, has a reserved Figshare
+identifier, [`10.6084/m9.figshare.32196405`](https://doi.org/10.6084/m9.figshare.32196405). The example data are
 licensed under CC BY 4.0. Cite the associated article and verified dataset
 version when using them.
 See the [main README](../README.md) for setup, execution and expected output.

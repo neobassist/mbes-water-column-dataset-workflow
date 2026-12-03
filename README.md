@@ -1,8 +1,5 @@
 # Multibeam Water-Column Image Dataset: Preparation and Validation Workflows
 
-This branch is a local release candidate. The Figshare data and its public
-version are subject to disclosure approval and verification of the deposit.
-
 ## Overview
 
 This repository provides a Python script and Jupyter Notebook for preparing the
@@ -19,7 +16,7 @@ metadata. A bundled three-frame example runs without input-path edits.
 - [validation/](validation/README.md): verify Table 1, replay Tables 2–4,
   primary ROC-AUC, precise-only and CUBE sensitivity, and substrate sensitivity,
   and convert rendered frames to grayscale.
-- [figures/](figures/README.md): redraw Figs. 5, 6, 8 and R3-1 from the staged inputs.
+- [figures/](figures/README.md): redraw Figs. 5, 6, 8 and R3-1 from the supplied inputs.
 - [dataset/](dataset/): full-dataset reference metadata and class definition; no full image/label collection.
 - [examples/](examples/README.md): three real image/annotation pairs in `input_data/<line_id>/` folders.
 
@@ -27,9 +24,9 @@ metadata. A bundled three-frame example runs without input-path edits.
 
 The full dataset contains **67,681 frames**, **26,358 annotated frames** and
 **188,680 bounding boxes**, with one intended class: `vegetation_like_target`.
-The full images and annotations are prepared as a separate Figshare dataset.
-Use the local distribution files for candidate verification and the approved
-version once available.
+The full images and annotations are associated with the Figshare dataset
+reserved under [`10.6084/m9.figshare.32196405`](https://doi.org/10.6084/m9.figshare.32196405).
+For reproduction, use the dataset files corresponding to the version you cite.
 The full dataset comprises **24 water-column file IDs representing 23 physical survey lines**.
 File IDs `0033` and `0034` are consecutive recording segments from the same physical
 survey line. The existing `line_id` field in `metadata.csv` and directory names identify
@@ -172,11 +169,11 @@ These checks validate file structure and annotation format, not biological ident
 
 ## Validation outputs
 
-The candidate technical-validation archive supplies the 240-frame annotation
+The technical-validation archive supplies the 240-frame annotation
 agreement, Supplementary Table 1, the two 49-station score inputs and the
 frozen substrate tables. The primary all-tier AUC is 0.933 for strict and
 0.852 for inclusive. Both archived tiers and the footprint and CUBE eligibility
-definitions can be replayed using the staged inputs. See the
+definitions can be replayed using the supplied inputs. See the
 [validation instructions](validation/README.md) for relative-path commands,
 output checks and scope. Station joins use `station_id`, and the bootstrap
 uses each tier's archived `bootstrap_order`.
@@ -208,14 +205,13 @@ it does not process raw sonar, deduplicate frames or train a model.
 
 ## License
 
-Code is licensed under [MIT](LICENSE). The dataset and bundled examples are
-designated **CC BY 4.0**, subject to confirmation of the release rights and
-approved public scope.
+Code is licensed under [MIT](LICENSE). The designated data license for
+the dataset and bundled examples is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Citation
 
-Please cite the associated Scientific Data article and the verified dataset
-version when available. The intended Figshare identifier is
+Cite the associated Scientific Data article and the specific dataset
+version used. The reserved Figshare identifier is
 [`10.6084/m9.figshare.32196405`](https://doi.org/10.6084/m9.figshare.32196405).
 
 ## Contact
